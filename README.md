@@ -2,14 +2,14 @@
 
 独立运行的 Windows 语音输入工具。保留当前输入法，按右 Alt 即可在光标位置听写。
 
-**[下载 Windows x64 便携版](https://github.com/Ascent0117/XiaolingInput/releases/latest/download/Xiaoling-0.10-Windows-x64.zip)**　·　[全部版本及可选 CUDA 组件](https://github.com/Ascent0117/XiaolingInput/releases)
+**[下载 Windows x64 安装程序](https://github.com/Ascent0117/XiaolingInput/releases/latest/download/Xiaoling-0.10-Setup-x64.exe)**　·　[全部版本及可选 CUDA 组件](https://github.com/Ascent0117/XiaolingInput/releases)
 
 ![小聆主页](docs/settings-preview.png)
 
 ## 快速上手
 
-1. 下载 Windows x64 主包，完整解压到本地文件夹。无需下载 GitHub 自动生成的源码压缩包。
-2. 运行 `XiaolingInput.exe`。默认使用本地模型，无需账户或密钥。
+1. 下载并运行 `Xiaoling-0.10-Setup-x64.exe`，按向导选择安装目录。安装到当前用户，无需管理员权限。
+2. 从开始菜单打开「小聆输入法」。默认使用本地模型，无需账户或密钥。
 3. 在目标应用中点选输入框，按右 Alt 开始说话，再按一次结束。也可在主页开启「按住说」。
 
 | 快捷键 | 功能 |
@@ -18,11 +18,13 @@
 | 右 Alt + M | 按住翻译 |
 | 右 Alt + Enter | 补输上次结果 |
 
-可选的 CUDA 压缩包只包含加速组件。需要使用 NVIDIA 显卡加速 Whisper 时，将两个压缩包解压到同一父目录，确保 DLL 位于 `Xiaoling-0.10/_internal/cuda/`。千问本地识别使用 CPU。
+可选的 CUDA 压缩包只包含加速组件。需要使用 NVIDIA 显卡加速 Whisper 时，从 CUDA 压缩包中取出 `Xiaoling-0.10/_internal/cuda` 文件夹，复制到安装目录的 `_internal` 下，确保 DLL 位于 `_internal/cuda/`。千问本地识别使用 CPU。
 
 ## 环境和升级
 
-Windows x64 独立语音输入工具。解压整个便携包并运行 XiaolingInput.exe。关闭旧版的托盘进程后启动新版，原有的普通设置和模型目录会沿用。原生设置窗口需要 .NET Framework 4.8。
+Windows 10/11 x64，需 .NET Framework 4.8。默认安装在 `%LOCALAPPDATA%\Programs\XiaolingInput`。升级前请从托盘退出旧版。可通过 Windows「已安装的应用」卸载，用户设置和自行下载的模型会保留。
+
+安装程序未进行代码签名。可以用 PowerShell 的 `Get-FileHash` 命令核对发行页中的 SHA-256 校验值。
 
 ## 识别
 “识别 → 本地”可选内置的千问 ASR 0.6B 或 Whisper small。千问通过 sherpa-onnx 在 CPU 运行 INT8 模型，自动判断说话语言。模型来自 https://huggingface.co/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 。Whisper 可用 CPU 或 CUDA，优先语言默认跟随系统，仅在候选相近时作为参考。云端固定使用阿里云百炼（北京）的千问 ASR Flash。在「识别 → 云端」获取并粘贴北京地域密钥，自动加密保存。云端会上传录音，可能按量计费。旧版自定义接口配置不会沿用，首次升级默认本地。切换模式和模型自动保存，选择尚未下载的 Whisper 模型后，下载完成前会临时使用内置 small。
@@ -54,6 +56,8 @@ Windows x64 独立语音输入工具。解压整个便携包并运行 XiaolingIn
 .\.venv\Scripts\python.exe -m unittest discover -s . -p test_app.py
 ```
 
-将发布包中的 `models` 文件夹复制到仓库根目录，然后运行 `start.cmd`。可在 `validation.json` 查看测试记录。云端测试使用模拟响应，真实听写需要有效的百炼北京地域密钥。
+将安装目录中的 `models` 文件夹复制到仓库根目录，然后运行 `start.cmd`。可在 `validation.json` 查看测试记录。云端测试使用模拟响应，真实听写需要有效的百炼北京地域密钥。
 
 如需构建便携版，在虚拟环境中安装 PyInstaller 后运行 `python -m PyInstaller XiaolingInput.spec`，将模型目录复制到 `dist/XiaolingInput/models`。各模型及 CUDA 组件的许可文件随发行包提供。
+
+使用 Inno Setup 7 编译安装程序。准备好上述 `dist/XiaolingInput` 文件夹和模型后，运行 `ISCC.exe installer.iss`。默认不打包可选的 CUDA 动态库。
