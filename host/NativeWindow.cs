@@ -22,6 +22,10 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using System.Windows.Interop;
 
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0")]
+
 namespace VoiceBridge {
 public partial class SettingsWindow : Window {
  readonly HttpClient client;

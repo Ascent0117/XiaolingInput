@@ -4,13 +4,13 @@
 
 在 Windows 上按右 Alt，说出想写的内容。文字会直接出现在光标处，无需切换输入法。
 
-**[下载 Windows x64 安装程序](https://github.com/Ascent0117/XiaolingInput/releases/latest/download/Xiaoling-0.10.2-Setup-x64.exe)**　·　[离线模型与 CUDA 组件](https://github.com/Ascent0117/XiaolingInput/releases/tag/v0.10.0)
+**[下载 Windows x64 安装程序](https://github.com/Ascent0117/XiaolingInput/releases/latest/download/Xiaoling-1.0-Setup-x64.exe)**　·　[离线模型与 CUDA 组件](https://github.com/Ascent0117/XiaolingInput/releases/tag/v0.10.0)
 
 ![小聆主页](docs/settings-preview.png)
 
 ## 快速上手
 
-1. 下载并运行 `Xiaoling-0.10.2-Setup-x64.exe`，按向导选择安装目录。首次安装会下载约 853 MB 的语音模型。安装到当前用户，无需管理员权限。
+1. 下载并运行 `Xiaoling-1.0-Setup-x64.exe`，按向导选择安装目录。首次安装会下载约 853 MB 的语音模型。安装到当前用户，无需管理员权限。
 2. 从开始菜单打开「小聆输入法」。默认使用本地模型，无需账户或密钥。
 3. 在目标应用中点选输入框，按右 Alt 开始说话，再按一次结束。也可在主页开启「按住说」。
 

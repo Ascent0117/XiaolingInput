@@ -4,13 +4,13 @@
 
 Press Right Alt and speak. Xiaoling types at the cursor on Windows while you keep using your preferred keyboard or input method.
 
-**[Download for Windows x64](https://github.com/Ascent0117/XiaolingInput/releases/latest/download/Xiaoling-0.10.2-Setup-x64.exe)** · [Offline models and CUDA libraries](https://github.com/Ascent0117/XiaolingInput/releases/tag/v0.10.0)
+**[Download for Windows x64](https://github.com/Ascent0117/XiaolingInput/releases/latest/download/Xiaoling-1.0-Setup-x64.exe)** · [Offline models and CUDA libraries](https://github.com/Ascent0117/XiaolingInput/releases/tag/v0.10.0)
 
 ![Xiaoling Input home screen](docs/home-en.png)
 
 ## Get started
 
-1. Run `Xiaoling-0.10.2-Setup-x64.exe`. Setup downloads about 853 MB of speech model data on first install. It installs for your Windows account without administrator privileges.
+1. Run `Xiaoling-1.0-Setup-x64.exe`. Setup downloads about 853 MB of speech model data on first install. It installs for your Windows account without administrator privileges.
 2. Open **小聆输入法** from the Start menu. Local dictation works offline and requires no account or API key.
 3. Click a text field, press **Right Alt** to start, and press it again to finish. To speak only while the key is down, turn on **Hold to talk** on the Home page.
 
