@@ -46,6 +46,16 @@ public partial class SettingsWindow {
   foreach(string palette in new string[]{"blue","dusk","graphite","mint"}){palettes[palette].Invoke();await Task.Delay(600);if(S("palette")!=palette)throw new Exception("Palette failed");}checks.Add("All four color presets activate");
   page="preferences";Build();await Task.Delay(100);if(demo){toggles[0].Toggle();await Task.Delay(400);if(!Flag("autostart")||!toggles[0].Value)throw new Exception("Jelly toggle failed");toggles[0].Toggle();await Task.Delay(400);checks.Add("Jelly toggle roundtrip updates settings; demo does not modify Windows startup");}Screenshot("preferences-preview.png");
   settings["locale"]="en";Width=760;Height=680;Build();await Task.Delay(250);Screenshot("english-preview.png");checks.Add("English layout renders at minimum supported width");
+  if(demo){
+   string[] targets={"en","zh","ja","ko","fr","de","es","pt","ru","ar","hi","it"};
+   if(translation.Items.Count!=targets.Length)throw new Exception("Missing translation options");
+   for(int i=0;i<targets.Length;i++){
+    translation.SelectedIndex=i;
+    if(S("translation_target")!=targets[i])throw new Exception("Translation target was not saved");
+   }
+   translation.SelectedIndex=0;
+   checks.Add("All 12 translation targets selectable and saved");
+  }
   page="speech";Build();await Task.Delay(380);Screenshot("speech-preview.png");
   if(demo){
    settings["locale"]="zh";settings["theme_mode"]="light";settings["local_model"]="base";

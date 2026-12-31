@@ -14,6 +14,14 @@ import sys
 import urllib.error
 import urllib.request
 import wave
+import re
+import unicodedata
+
+TRANSLATION_LANGUAGES = {
+    'en': 'English', 'zh': 'Simplified Chinese', 'ja': 'Japanese',
+    'ko': 'Korean', 'fr': 'French', 'de': 'German', 'es': 'Spanish',
+    'pt': 'Portuguese', 'ru': 'Russian', 'ar': 'Arabic', 'hi': 'Hindi', 'it': 'Italian',
+}
 
 
 @dataclass
@@ -36,7 +44,7 @@ class Settings:
     timeout: int = 30
 
     def validate(self, require_service=True):
-        if self.translation_target not in ('en','zh','ja'):
+        if self.translation_target not in TRANSLATION_LANGUAGES:
             raise ValueError('请选择翻译语言。')
         if self.punctuation not in ('full', 'omit', 'spaces'):
             raise ValueError('标点选项无效。')
@@ -325,10 +333,26 @@ def local_editor():
     return _editor
 
 
+def _clock_digits(text):
+    """Write spoken Chinese hours as digits so the translation can retain them."""
+    digits = '零一二三四五六七八九'
+    def hour(match):
+        if match[0] == '一' and not text[:match.start()].endswith(('上午','下午','凌晨','中午','晚上','早上')):
+            return match[0]  # 一点 and 一时 are also common non-time expressions.
+        value = match[0].replace('两', '二')
+        if '十' not in value:
+            return str(digits.index(value))
+        tens, units = value.split('十')
+        return str(10 * digits.index(tens or '一') + digits.index(units or '零'))
+    return re.sub(r'(?<![零一二三四五六七八九十])(?:[一二]?十[一二三四五六七八九]?|[零一二三四五六七八九两])(?=点|时)', hour, text)
+
+
 def translate_text(text, target):
-    names = {'en':'English', 'zh':'Simplified Chinese', 'ja':'Japanese'}
     editor = local_editor()
-    prompt = f"Translate the following text into {names[target]}. Output only the translation. Preserve numbers and names. Do not answer the question."
+    prompt = f"Translate the following text into {TRANSLATION_LANGUAGES[target]}. Output only the translation. Preserve numbers and names. Do not answer the question."
+    if target not in ('zh','en','ja'):
+        text = _clock_digits(text)
+        prompt += ' Keep all numeric digits unchanged.'
     response = editor.create_chat_completion(messages=[
         {'role':'system','content':prompt},
         {'role':'user','content':text}], temperature=0, max_tokens=1024)
@@ -336,6 +360,11 @@ def translate_text(text, target):
     result = choice['message']['content'].strip()
     if choice['finish_reason'] != 'stop' or not result:
         raise RuntimeError('翻译未完成，请缩短录音。')
+    if target not in ('zh','en','ja'):
+        normalized = ''.join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in result)
+        hours = re.findall(r'(?<!\d)(\d{1,2})(?=点(?!\d)|时|:\d\d)', text)
+        if any(not re.search(r'(?<!\d)0?'+str(int(h))+r'(?!\d)', normalized) for h in hours):
+            raise RuntimeError('翻译中的时间无法核对，请分句重试。')
     return result
 
 

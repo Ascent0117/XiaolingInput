@@ -320,6 +320,32 @@ class PreferencesTests(unittest.TestCase):
 
 
 class EngineTests(unittest.TestCase):
+    def test_translation_checks_spoken_hours(self):
+        from engines import _clock_digits, translate_text
+        self.assertEqual(_clock_digits('两点、十点、十一点、二十三时'), '2点、10点、11点、23时')
+        self.assertEqual(_clock_digits('下午一点，慢一点'), '下午1点，慢一点')
+        with patch('engines.local_editor') as editor:
+            create = editor.return_value.create_chat_completion
+            create.return_value = {'choices':[{'finish_reason':'stop','message':{'content':'Um 8 Uhr.'}}]}
+            with self.assertRaisesRegex(RuntimeError, '时间'):
+                translate_text('九点见。','de')
+            create.return_value = {'choices':[{'finish_reason':'stop','message':{'content':'Um 9 Uhr.'}}]}
+            self.assertEqual(translate_text('九点见。','de'), 'Um 9 Uhr.')
+
+    def test_translation_targets(self):
+        from engines import TRANSLATION_LANGUAGES, translate_text
+        with tempfile.TemporaryDirectory() as directory, patch('engines.local_editor') as editor:
+            store = ConfigStore(directory)
+            create = editor.return_value.create_chat_completion
+            create.return_value = {'choices': [{'finish_reason':'stop','message':{'content':'ok'}}]}
+            for target, name in TRANSLATION_LANGUAGES.items():
+                store.save(Settings(translation_target=target))
+                self.assertEqual(store.load().translation_target, target)
+                self.assertEqual(translate_text('早上好', target), 'ok')
+                self.assertIn(name, create.call_args.kwargs['messages'][0]['content'])
+            with self.assertRaises(ValueError):
+                Settings(translation_target='system').validate()
+
     def test_install_defaults_to_qwen(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ConfigStore(directory)

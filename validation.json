@@ -1,5 +1,5 @@
 {
-  "unit_tests": 32,
+  "unit_tests": 34,
   "native": [
     "Native caption, empty title and icon suppression enabled",
     "Native home renders without a browser",
@@ -9,6 +9,7 @@
     "All four color presets activate",
     "Jelly toggle roundtrip updates settings; demo does not modify Windows startup",
     "English layout renders at minimum supported width",
+    "All 12 translation targets selectable and saved",
     "Cloud credential saves automatically, clears the input and supports removal",
     "Local and cloud selector and model auto-save passed",
     "Download progress, retry and ready shown inside the native button",
@@ -169,5 +170,6 @@
         ""
       ]
     }
-  }
+  },
+  "translation_0.10.2": "Tested all 12 targets with a local sample. Model output varies and can change dates or meaning. The hour check detects some mismatches only."
 }

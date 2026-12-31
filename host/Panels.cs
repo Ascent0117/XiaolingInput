@@ -256,12 +256,19 @@ public partial class SettingsWindow {
   EllipseGeometry hole=new EllipseGeometry(origin,0,0);Image overlay=new Image{Source=bitmap,Stretch=Stretch.Fill,IsHitTestVisible=false,Clip=new CombinedGeometry(GeometryCombineMode.Exclude,new RectangleGeometry(new Rect(0,0,root.ActualWidth,root.ActualHeight)),hole)};transition=overlay;Grid.SetColumnSpan(overlay,2);Panel.SetZIndex(overlay,100);root.Children.Add(overlay);
   double radius=Math.Sqrt(root.ActualWidth*root.ActualWidth+root.ActualHeight*root.ActualHeight);DoubleAnimation animation=new DoubleAnimation(0,radius,TimeSpan.FromMilliseconds(560)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}};animation.Completed+=delegate{root.Children.Remove(overlay);if(transition==overlay)transition=null;};hole.BeginAnimation(EllipseGeometry.RadiusXProperty,animation);hole.BeginAnimation(EllipseGeometry.RadiusYProperty,animation);
  }
+ ComboBox translation;
  void Preferences(){
   Header(T("偏好","Preferences"));StackPanel list=new StackPanel();JellyToggle startup=Toggle(Flag("autostart"),T("开机启动","Launch at login"));startup.Changed+=async delegate(bool value){startup.IsEnabled=false;if(!await Save(new Dictionary<string,object>{{"autostart",value}}))startup.Value=!value;startup.IsEnabled=true;};list.Children.Add(PrefRow(T("开机启动","Launch at login"),startup,false));
   ComboBox locale=Combo(new string[]{"auto","zh","en"},new string[]{T("跟随系统","System"),"简体中文","English"},S("locale"));locale.SelectionChanged+=async delegate{locale.IsEnabled=false;if(await Save(new Dictionary<string,object>{{"locale",Selected(locale)}}))Build();locale.IsEnabled=true;};list.Children.Add(PrefRow(T("语言","Language"),locale,false));
   ComboBox language=Combo(new string[]{"system","zh","en","ja","ko","fr","de","es","pt","ru","ar","hi","it",""},new string[]{T("跟随系统","System"),"中文","English","日本語","한국어","Français","Deutsch","Español","Português","Русский","العربية","हिन्दी","Italiano",T("自动","Auto")},S("language"));language.SelectionChanged+=async delegate{language.IsEnabled=false;string old=S("language");if(!await Save(new Dictionary<string,object>{{"language",Selected(language)}})){foreach(ComboBoxItem item in language.Items)if(Convert.ToString(item.Tag)==old)language.SelectedItem=item;}language.IsEnabled=true;};list.Children.Add(PrefRow(T("优先语言","Preferred language"),language,false));
-  var translation=Combo(new[]{"en","zh","ja"},new[]{"English","简体中文","日本語"},S("translation_target"));
-  translation.SelectionChanged+=async delegate{if(!await Save(new Dictionary<string,object>{{"translation_target",Selected(translation)}}))Build();};
+  translation=Combo(new[]{"en","zh","ja","ko","fr","de","es","pt","ru","ar","hi","it"},
+    new[]{"English","简体中文","日本語","한국어","Français","Deutsch","Español","Português","Русский","العربية","हिन्दी","Italiano"},S("translation_target"));
+  translation.SelectionChanged+=async delegate(object sender,SelectionChangedEventArgs e){
+    var field=(ComboBox)sender;
+    field.IsEnabled=false;
+    if(!await Save(new Dictionary<string,object>{{"translation_target",Selected(field)}}))Build();
+    field.IsEnabled=true;
+  };
   if(EditorReady)list.Children.Add(PrefRow(T("翻译为","Translate to"),translation,false));
   var punctuation=Combo(new string[]{"full","omit","spaces"},new string[]{T("完整标点","Full punctuation"),T("省略句末标点","Omit final mark"),T("标点换空格","Use spaces")},S("punctuation"));
   punctuation.SelectionChanged+=async delegate{punctuation.IsEnabled=false;if(!await Save(new Dictionary<string,object>{{"punctuation",Selected(punctuation)}})){Build();return;}punctuation.IsEnabled=true;};

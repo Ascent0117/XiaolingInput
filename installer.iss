@@ -6,7 +6,7 @@
 ArchiveExtraction=auto
 AppId=Ascent0117.XiaolingInput
 AppName=小聆输入法
-AppVersion=0.10.1
+AppVersion=0.10.2
 AppPublisher=Ascent0117
 AppPublisherURL=https://github.com/Ascent0117/XiaolingInput
 AppSupportURL=https://github.com/Ascent0117/XiaolingInput/issues
@@ -17,7 +17,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-OutputBaseFilename=Xiaoling-0.10.1-Setup-x64
+OutputBaseFilename=Xiaoling-0.10.2-Setup-x64
 SetupIconFile=host\xiaoling.ico
 UninstallDisplayIcon={app}\XiaolingInput.exe
 Compression=lzma2/fast
@@ -26,7 +26,7 @@ WizardStyle=modern
 ShowLanguageDialog=auto
 CloseApplications=yes
 RestartApplications=no
-VersionInfoVersion=0.10.1.0
+VersionInfoVersion=0.10.2.0
 
 [Languages]
 Name: "zh"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
