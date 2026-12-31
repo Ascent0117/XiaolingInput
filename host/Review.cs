@@ -45,6 +45,18 @@ public partial class SettingsWindow {
   checks.Add("Screen position clears hover after switching theme without a MouseLeave event");
   foreach(string palette in new string[]{"blue","dusk","graphite","mint"}){palettes[palette].Invoke();await Task.Delay(600);if(S("palette")!=palette)throw new Exception("Palette failed");}checks.Add("All four color presets activate");
   page="preferences";Build();await Task.Delay(100);if(demo){toggles[0].Toggle();await Task.Delay(400);if(!Flag("autostart")||!toggles[0].Value)throw new Exception("Jelly toggle failed");toggles[0].Toggle();await Task.Delay(400);checks.Add("Jelly toggle roundtrip updates settings; demo does not modify Windows startup");}Screenshot("preferences-preview.png");
+  if(demo){
+   var testUpdate=new Dictionary<string,object>{{"phase","download"},{"percent",42}};
+   snapshot["update"]=testUpdate; Status();await Task.Delay(350);
+   if(updateButton.IsEnabled||updateLabel.Text!="下载中  42%"||Math.Abs(updateFill.ActualWidth-PillWidth*.42)>1)throw new Exception("Update progress failed");
+   Screenshot("update-progress.png");
+   testUpdate["phase"]="ready";testUpdate["percent"]=100;Status();
+   if(!updateButton.IsEnabled||updateLabel.Text!="安装更新")throw new Exception("Install action missing");
+   testUpdate["phase"]="error";Status();
+   if(!updateButton.IsEnabled||!updateLabel.Text.Contains("重试"))throw new Exception("Update retry missing");
+   snapshot.Remove("update");
+   checks.Add("Update pill shows progress, install and retry");
+  }
   settings["locale"]="en";Width=760;Height=680;Build();await Task.Delay(250);Screenshot("english-preview.png");checks.Add("English layout renders at minimum supported width");
   if(demo){
    string[] targets={"en","zh","ja","ko","fr","de","es","pt","ru","ar","hi","it"};

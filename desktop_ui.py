@@ -14,6 +14,7 @@ import sys
 import threading
 import winreg
 from native import user32, bind
+from updates import Updates
 
 
 class ResultBuffer:
@@ -70,6 +71,7 @@ def installed_models(directory):
 class DesktopUI:
     def __init__(self, app, smoke=False):
         self.app, self.smoke = app, smoke
+        self.updates = Updates(app.store.directory)
         self.token = secrets.token_urlsafe(32)
         self.process = None
         owner = self
@@ -117,6 +119,7 @@ class DesktopUI:
         settings['autostart'] = autostart_enabled()
         return {'ok': True, 'settings': settings, 'state': self.app.state, 'editor_ready': editor_ready(),
                 'model_task': self.app.model_task,
+                'update': self.updates.state if hasattr(self, 'updates') else {},
                 'installed': installed_models(self.app.store.directory) if hasattr(self.app.store, 'directory') else [],
                 'message': self.app.status.get(), 'result': self.app.result.text,
                 'paused': bool(self.app.desktop and not self.app.desktop.enabled)}
@@ -149,7 +152,14 @@ class DesktopUI:
             for key, value in asdict(settings).items(): self.app.vars[key].set(value)
             self.app.capsule.set_style(settings.theme_mode, settings.palette, settings.capsule_size)
             return self.snapshot()
-        if action == 'prepare':
+        if action == 'check_update':
+            self.updates.start()
+        elif action == 'install_update':
+            if self.app.state != 'idle':
+                raise RuntimeError('请先结束当前任务。')
+            if self.updates.launch():
+                self.app.root.after(150, self.app.quit)
+        elif action == 'prepare':
             if 'patch' in payload:
                 self.handle_request('save', {'patch': payload['patch']})
             self.app.prepare_model()

@@ -165,14 +165,17 @@ public partial class SettingsWindow {
  double shownWidth = -1;
  const double PillWidth = 192, PillHeight = 40;
 
- Button ModelButton(){
+ Button ProgressPill(out Border fill,out TextBlock label){
   var body = new Grid { Background=B("Alt"), Clip=new RectangleGeometry(new Rect(0,0,PillWidth,PillHeight),PillHeight/2,PillHeight/2) };
-  progressFill = new Border { Background=B("Accent"), Opacity=.27, Width=0, HorizontalAlignment=HorizontalAlignment.Left };
-  body.Children.Add(progressFill);
-  progressLabel = Txt("",Design.TypeBody,"Fg",true);
-  progressLabel.HorizontalAlignment=HorizontalAlignment.Center;
-  body.Children.Add(progressLabel);
-  modelButton = new Button { Width=PillWidth,Height=PillHeight,Content=body,Template=(ControlTemplate)FindResource("ModelPill"),HorizontalAlignment=HorizontalAlignment.Right };
+  fill = new Border { Background=B("Accent"), Opacity=.27, Width=0, HorizontalAlignment=HorizontalAlignment.Left };
+  body.Children.Add(fill);
+  label = Txt("",Design.TypeBody,"Fg",true);
+  label.HorizontalAlignment=HorizontalAlignment.Center;
+  body.Children.Add(label);
+  return new Button { Width=PillWidth,Height=PillHeight,Content=body,Template=(ControlTemplate)FindResource("ModelPill"),HorizontalAlignment=HorizontalAlignment.Right };
+ }
+ Button ModelButton(){
+  modelButton=ProgressPill(out progressFill,out progressLabel);
   shownWidth=-1;
   modelButton.Click+=async delegate{
    if(requestingModel)return;
@@ -213,8 +216,10 @@ public partial class SettingsWindow {
   progressLabel.Text=label;
   System.Windows.Automation.AutomationProperties.SetName(modelButton,label);
   double width=phase=="ready"||phase=="loading"?PillWidth:phase=="download"&&percent>=0?PillWidth*percent/100:0;
+  SetPillWidth(progressFill,width,ref shownWidth);
+ }
+ void SetPillWidth(Border fill,double width,ref double shownWidth){
   if(width!=shownWidth){
-   var fill=progressFill;
    double start=fill.Width;
    fill.BeginAnimation(FrameworkElement.WidthProperty,null);
    fill.Width=width;
@@ -256,6 +261,35 @@ public partial class SettingsWindow {
   EllipseGeometry hole=new EllipseGeometry(origin,0,0);Image overlay=new Image{Source=bitmap,Stretch=Stretch.Fill,IsHitTestVisible=false,Clip=new CombinedGeometry(GeometryCombineMode.Exclude,new RectangleGeometry(new Rect(0,0,root.ActualWidth,root.ActualHeight)),hole)};transition=overlay;Grid.SetColumnSpan(overlay,2);Panel.SetZIndex(overlay,100);root.Children.Add(overlay);
   double radius=Math.Sqrt(root.ActualWidth*root.ActualWidth+root.ActualHeight*root.ActualHeight);DoubleAnimation animation=new DoubleAnimation(0,radius,TimeSpan.FromMilliseconds(560)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}};animation.Completed+=delegate{root.Children.Remove(overlay);if(transition==overlay)transition=null;};hole.BeginAnimation(EllipseGeometry.RadiusXProperty,animation);hole.BeginAnimation(EllipseGeometry.RadiusYProperty,animation);
  }
+ Button updateButton;
+ Border updateFill;
+ TextBlock updateLabel;
+ double updateWidth=-1;
+ bool sendingUpdate;
+ void RenderUpdate(){
+  if(page!="preferences"||updateButton==null)return;
+  object data;
+  var task=snapshot.TryGetValue("update",out data)?data as Dictionary<string,object>:null;
+  string phase=task!=null&&task.ContainsKey("phase")?Convert.ToString(task["phase"]):"idle";
+  int percent=task!=null&&task.ContainsKey("percent")?Convert.ToInt32(task["percent"]):0;
+  bool idle=!snapshot.ContainsKey("state")||Convert.ToString(snapshot["state"])=="idle";
+  string label;
+  switch(phase){
+   case "checking":label=T("正在检查…","Checking…");break;
+   case "download":label=T("下载中","Downloading")+"  "+percent+"%";break;
+   case "verify":label=T("正在校验…","Verifying…");break;
+   case "ready":label=T("安装更新","Install update");break;
+   case "installing":label=T("正在安装…","Installing…");break;
+   case "current":label=T("已是最新版","Up to date");break;
+   case "error":label=T("失败 · 重试","Failed · Retry");break;
+   default:label=T("检查更新","Check for updates");break;
+  }
+  updateButton.Tag=phase;
+  updateButton.IsEnabled=!sendingUpdate&&(phase=="idle"||phase=="current"||phase=="error"||(phase=="ready"&&idle));
+  updateLabel.Text=label;
+  System.Windows.Automation.AutomationProperties.SetName(updateButton,label);
+  SetPillWidth(updateFill,PillWidth*percent/100,ref updateWidth);
+ }
  ComboBox translation;
  void Preferences(){
   Header(T("偏好","Preferences"));StackPanel list=new StackPanel();JellyToggle startup=Toggle(Flag("autostart"),T("开机启动","Launch at login"));startup.Changed+=async delegate(bool value){startup.IsEnabled=false;if(!await Save(new Dictionary<string,object>{{"autostart",value}}))startup.Value=!value;startup.IsEnabled=true;};list.Children.Add(PrefRow(T("开机启动","Launch at login"),startup,false));
@@ -279,14 +313,24 @@ public partial class SettingsWindow {
   var ai=Toggle(Flag("ai_clean"),T("本地 AI 净化","Local AI cleanup"));
   ai.Changed+=async delegate(bool v){ai.IsEnabled=false;if(!await Save(new Dictionary<string,object>{{"ai_clean",v}}))ai.Value=!v;ai.IsEnabled=true;};
   if(EditorReady)list.Children.Add(PrefRow(T("本地 AI 净化","Local AI cleanup"),ai,false));
-  else list.Children.Add(PrefRow(T("翻译与净化","Translation & cleanup"),Txt(T("可在安装程序中选装","Optional in Setup"),Design.TypeSmall,"Muted",false),false));
+  else list.Children.Add(PrefRow(T("翻译与净化","Translation & cleanup"),Txt(T("模型缺失，请重新安装","Reinstall to restore model"),Design.TypeSmall,"Muted",false),false));
   var limit=Combo(new[]{"15","30","60","120"},new[]{T("15 秒","15 s"),T("30 秒","30 s"),T("60 秒","60 s"),T("120 秒","120 s")},S("timeout"));
   limit.SelectionChanged+=async delegate{
    limit.IsEnabled=false;
    if(!await Save(new Dictionary<string,object>{{"timeout",Int32.Parse(Selected(limit))}}))Build();
    limit.IsEnabled=true;
   };
-  list.Children.Add(PrefRow(T("处理时限","Timeout"),limit,true));
+  list.Children.Add(PrefRow(T("处理时限","Timeout"),limit,false));
+  updateWidth=-1;
+  updateButton=ProgressPill(out updateFill,out updateLabel);
+  updateButton.Click+=async delegate{
+   if(sendingUpdate)return;
+   string action=Convert.ToString(updateButton.Tag)=="ready"?"install_update":"check_update";
+   sendingUpdate=true;updateButton.IsEnabled=false;
+   try{await Act(action);}finally{sendingUpdate=false;RenderUpdate();}
+  };
+  var version=System.Diagnostics.FileVersionInfo.GetVersionInfo(typeof(SettingsWindow).Assembly.Location).ProductVersion;
+  list.Children.Add(PrefRow(T("小聆输入法","Xiaoling Input")+"  "+version,updateButton,true));
   pages.Children.Add(Box(list,24));
  }
  bool EditorReady {get{return demo||(snapshot.ContainsKey("editor_ready")&&Convert.ToBoolean(snapshot["editor_ready"]));}}

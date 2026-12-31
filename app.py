@@ -148,7 +148,7 @@ class App:
         if self.state != 'idle':
             return
         if translate and not editor_ready():
-            self.status.set('尚未安装翻译组件，请重新运行安装程序并勾选「翻译与净化」。')
+            self.status.set('翻译模型缺失，请重新安装小聆。')
             return
         if not target.window or (target.process == os.getpid() or self.ui.owns_process(target.process)):
             self.status.set('请先点击其他软件的输入框，再按右 Alt。')

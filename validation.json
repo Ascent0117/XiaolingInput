@@ -1,5 +1,5 @@
 {
-  "unit_tests": 34,
+  "unit_tests": 39,
   "native": [
     "Native caption, empty title and icon suppression enabled",
     "Native home renders without a browser",
@@ -8,6 +8,7 @@
     "Screen position clears hover after switching theme without a MouseLeave event",
     "All four color presets activate",
     "Jelly toggle roundtrip updates settings; demo does not modify Windows startup",
+    "Update pill shows progress, install and retry",
     "English layout renders at minimum supported width",
     "All 12 translation targets selectable and saved",
     "Cloud credential saves automatically, clears the input and supports removal",
@@ -90,60 +91,13 @@
     ]
   },
   "live": "Real-time paced audio with simulated held Alt and intercepted SendInput, three incremental writes before release and two final writes. Exact complete text.",
-  "installer_0.10.1": {
-    "standard": "Only qwen3-asr. Verified 1504 runtime files, local WAV transcription and uninstall.",
-    "standard_result": {
-      "ok": true,
-      "cpu_types": [
-        "float32",
-        "int16",
-        "int8",
-        "int8_float32"
-      ],
-      "vad_frames": 32,
-      "host_exists": true,
-      "local": [
-        [
-          "麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。",
-          "",
-          4.84400000000096
-        ],
-        [
-          "麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。",
-          "",
-          1.1869999999980791
-        ]
-      ]
-    },
-    "optional": "Installed all three components with adjacent verified archives. Tested both ASR models, translation and uninstall.",
-    "small": {
-      "ok": true,
-      "cpu_types": [
-        "float32",
-        "int16",
-        "int8",
-        "int8_float32"
-      ],
-      "vad_frames": 32,
-      "host_exists": true,
-      "local": [
-        [
-          "麻烦把明天下午三点半的会议改到星期五上午九点,然后通知所有同事。",
-          "显卡不可用，已切换至 CPU。",
-          7.48399999999674
-        ],
-        [
-          "麻烦把明天下午三点半的会议改到星期五上午九点,然后通知所有同事。",
-          "显卡不可用，已切换至 CPU。",
-          3.0790000000015425
-        ]
-      ],
-      "translation": [
-        "Please change the meeting to be held on Friday at 9:30 am, and notify all colleagues.",
-        "显卡不可用，已切换至 CPU。"
-      ]
-    },
-    "qwen3-asr": {
+  "translation_quality": "Tested all 12 targets with a local sample. Model output varies and can change dates or meaning. The hour check detects some mismatches only.",
+  "installer_1.0": {
+    "payload_files": 1518,
+    "offline": true,
+    "uninstall": true,
+    "cuda": "Bundled runtime files verified, GPU inference not tested in this installation check.",
+    "diagnostic": {
       "ok": true,
       "cpu_types": [
         "float32",
@@ -162,7 +116,7 @@
         [
           "麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。",
           "",
-          1.5629999999982829
+          1.5470000000022992
         ]
       ],
       "translation": [
@@ -171,5 +125,5 @@
       ]
     }
   },
-  "translation_0.10.2": "Tested all 12 targets with a local sample. Model output varies and can change dates or meaning. The hour check detects some mismatches only."
+  "updates": "Live stable version lookup and simulated download, checksum mismatch, retry and launch tests."
 }
