@@ -1,5 +1,5 @@
 {
-  "unit_tests": 31,
+  "unit_tests": 32,
   "native": [
     "Native caption, empty title and icon suppression enabled",
     "Native home renders without a browser",
@@ -88,5 +88,86 @@
       ""
     ]
   },
-  "live": "Real-time paced audio with simulated held Alt and intercepted SendInput, three incremental writes before release and two final writes. Exact complete text."
+  "live": "Real-time paced audio with simulated held Alt and intercepted SendInput, three incremental writes before release and two final writes. Exact complete text.",
+  "installer_0.10.1": {
+    "standard": "Only qwen3-asr. Verified 1504 runtime files, local WAV transcription and uninstall.",
+    "standard_result": {
+      "ok": true,
+      "cpu_types": [
+        "float32",
+        "int16",
+        "int8",
+        "int8_float32"
+      ],
+      "vad_frames": 32,
+      "host_exists": true,
+      "local": [
+        [
+          "麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。",
+          "",
+          4.84400000000096
+        ],
+        [
+          "麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。",
+          "",
+          1.1869999999980791
+        ]
+      ]
+    },
+    "optional": "Installed all three components with adjacent verified archives. Tested both ASR models, translation and uninstall.",
+    "small": {
+      "ok": true,
+      "cpu_types": [
+        "float32",
+        "int16",
+        "int8",
+        "int8_float32"
+      ],
+      "vad_frames": 32,
+      "host_exists": true,
+      "local": [
+        [
+          "麻烦把明天下午三点半的会议改到星期五上午九点,然后通知所有同事。",
+          "显卡不可用，已切换至 CPU。",
+          7.48399999999674
+        ],
+        [
+          "麻烦把明天下午三点半的会议改到星期五上午九点,然后通知所有同事。",
+          "显卡不可用，已切换至 CPU。",
+          3.0790000000015425
+        ]
+      ],
+      "translation": [
+        "Please change the meeting to be held on Friday at 9:30 am, and notify all colleagues.",
+        "显卡不可用，已切换至 CPU。"
+      ]
+    },
+    "qwen3-asr": {
+      "ok": true,
+      "cpu_types": [
+        "float32",
+        "int16",
+        "int8",
+        "int8_float32"
+      ],
+      "vad_frames": 32,
+      "host_exists": true,
+      "local": [
+        [
+          "麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。",
+          "",
+          5.53099999999904
+        ],
+        [
+          "麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。",
+          "",
+          1.5629999999982829
+        ]
+      ],
+      "translation": [
+        "Please change the meeting to be held on Friday at 9:30 am, and notify all colleagues.",
+        ""
+      ]
+    }
+  }
 }

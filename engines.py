@@ -20,7 +20,7 @@ import wave
 class Settings:
     engine: str = 'local'
     interaction: str = 'toggle'
-    local_model: str = 'small'
+    local_model: str = 'qwen3-asr'
     local_device: str = 'cpu'
     language: str = 'system'
     translation_target: str = 'en'
@@ -114,6 +114,12 @@ class ConfigStore:
         settings = Settings(**{key: value for key, value in raw.items() if key in Settings.__dataclass_fields__})
         if secret:
             settings.api_key = protect(base64.b64decode(secret), decrypt=True).decode('utf-8')
+        if settings.local_model == 'small' and qwen_ready() and not (model_root()/'small'/'model.bin').exists():
+            from desktop_ui import installed_models
+            if 'small' not in installed_models(self.directory):
+                settings.local_model = 'qwen3-asr'
+        if not editor_ready():
+            settings.ai_clean = False
         return settings
 
     def save(self, settings):
@@ -150,6 +156,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def model_root():
     return Path(sys.executable if getattr(sys, 'frozen', False) else __file__).parent / 'models'
+
+
+def editor_ready():
+    return (model_root()/'cleanup'/'qwen.gguf').is_file()
 
 
 def qwen_ready():
@@ -204,7 +214,7 @@ class Recognizer:
                 if progress:
                     progress('loading', -1)
                 if not qwen_ready():
-                    raise RuntimeError('千问模型文件缺失，请重新解压完整便携包。')
+                    raise RuntimeError('千问模型文件缺失，请重新运行安装程序。')
                 self.model = sherpa_onnx.OfflineRecognizer.from_qwen3_asr(
                     conv_frontend=str(path/'conv_frontend.onnx'), encoder=str(path/'encoder.int8.onnx'),
                     decoder=str(path/'decoder.int8.onnx'), tokenizer=str(path/'tokenizer'),

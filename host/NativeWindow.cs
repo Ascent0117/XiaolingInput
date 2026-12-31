@@ -189,7 +189,7 @@ public partial class SettingsWindow : Window {
   Grid holdBody=Row(-1);StackPanel label=new StackPanel();label.Children.Add(Txt(T("说话方式","Interaction"),Design.TypeSmall,"Muted",false));TextBlock holdText=Txt(T("按住说","Hold to talk"),Design.TypeLabel,"Fg",true);holdText.Margin=new Thickness(0,Design.S4,Design.S16,0);label.Children.Add(holdText);holdBody.Children.Add(label);JellyToggle hold=Toggle(S("interaction")=="hold",T("按住说","Hold to talk"));Grid.SetColumn(hold,1);holdBody.Children.Add(hold);hold.Changed+=async delegate(bool value){hold.IsEnabled=false;bool ok=await Save(new Dictionary<string,object>{{"interaction",value?"hold":"toggle"}});hold.IsEnabled=true;if(!ok)hold.Value=!value;hint.Text=InteractionHint();};TiltCard holdCard=Card(holdBody,112,24);holdCard.Margin=new Thickness(Design.S8,0,0,0);Grid.SetColumn(holdCard,1);cards.Children.Add(holdCard);pages.Children.Add(cards);Gap(pages,16);
   var keys=new StackPanel();
   keys.Children.Add(PrefRow(T("语音输入","Dictation"),KeyCap(T("右 Alt","Right Alt")),false));
-  keys.Children.Add(PrefRow(T("按住翻译","Hold to translate"),KeyCap(T("右 Alt  +  M","Right Alt  +  M")),false));
+  if(EditorReady)keys.Children.Add(PrefRow(T("按住翻译","Hold to translate"),KeyCap(T("右 Alt  +  M","Right Alt  +  M")),false));
   keys.Children.Add(PrefRow(T("补输上次文字","Insert last text"),KeyCap(T("右 Alt  +  回车","Right Alt  +  Enter")),true));
   pages.Children.Add(Box(keys,16));
  }

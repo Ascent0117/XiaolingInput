@@ -110,11 +110,12 @@ class DesktopUI:
         self.base_url = f'http://127.0.0.1:{self.server.server_port}'
 
     def snapshot(self):
+        from engines import editor_ready
         settings = asdict(self.app.settings)
         key = settings.pop('api_key')
         settings['has_api_key'] = bool(key)
         settings['autostart'] = autostart_enabled()
-        return {'ok': True, 'settings': settings, 'state': self.app.state,
+        return {'ok': True, 'settings': settings, 'state': self.app.state, 'editor_ready': editor_ready(),
                 'model_task': self.app.model_task,
                 'installed': installed_models(self.app.store.directory) if hasattr(self.app.store, 'directory') else [],
                 'message': self.app.status.get(), 'result': self.app.result.text,

@@ -262,7 +262,7 @@ public partial class SettingsWindow {
   ComboBox language=Combo(new string[]{"system","zh","en","ja","ko","fr","de","es","pt","ru","ar","hi","it",""},new string[]{T("跟随系统","System"),"中文","English","日本語","한국어","Français","Deutsch","Español","Português","Русский","العربية","हिन्दी","Italiano",T("自动","Auto")},S("language"));language.SelectionChanged+=async delegate{language.IsEnabled=false;string old=S("language");if(!await Save(new Dictionary<string,object>{{"language",Selected(language)}})){foreach(ComboBoxItem item in language.Items)if(Convert.ToString(item.Tag)==old)language.SelectedItem=item;}language.IsEnabled=true;};list.Children.Add(PrefRow(T("优先语言","Preferred language"),language,false));
   var translation=Combo(new[]{"en","zh","ja"},new[]{"English","简体中文","日本語"},S("translation_target"));
   translation.SelectionChanged+=async delegate{if(!await Save(new Dictionary<string,object>{{"translation_target",Selected(translation)}}))Build();};
-  list.Children.Add(PrefRow(T("翻译为","Translate to"),translation,false));
+  if(EditorReady)list.Children.Add(PrefRow(T("翻译为","Translate to"),translation,false));
   var punctuation=Combo(new string[]{"full","omit","spaces"},new string[]{T("完整标点","Full punctuation"),T("省略句末标点","Omit final mark"),T("标点换空格","Use spaces")},S("punctuation"));
   punctuation.SelectionChanged+=async delegate{punctuation.IsEnabled=false;if(!await Save(new Dictionary<string,object>{{"punctuation",Selected(punctuation)}})){Build();return;}punctuation.IsEnabled=true;};
   list.Children.Add(PrefRow(T("标点","Punctuation"),punctuation,false));
@@ -271,7 +271,8 @@ public partial class SettingsWindow {
   list.Children.Add(PrefRow(T("边说边输","Live input"),live,false));
   var ai=Toggle(Flag("ai_clean"),T("本地 AI 净化","Local AI cleanup"));
   ai.Changed+=async delegate(bool v){ai.IsEnabled=false;if(!await Save(new Dictionary<string,object>{{"ai_clean",v}}))ai.Value=!v;ai.IsEnabled=true;};
-  list.Children.Add(PrefRow(T("本地 AI 净化","Local AI cleanup"),ai,false));
+  if(EditorReady)list.Children.Add(PrefRow(T("本地 AI 净化","Local AI cleanup"),ai,false));
+  else list.Children.Add(PrefRow(T("翻译与净化","Translation & cleanup"),Txt(T("可在安装程序中选装","Optional in Setup"),Design.TypeSmall,"Muted",false),false));
   var limit=Combo(new[]{"15","30","60","120"},new[]{T("15 秒","15 s"),T("30 秒","30 s"),T("60 秒","60 s"),T("120 秒","120 s")},S("timeout"));
   limit.SelectionChanged+=async delegate{
    limit.IsEnabled=false;
@@ -281,6 +282,7 @@ public partial class SettingsWindow {
   list.Children.Add(PrefRow(T("处理时限","Timeout"),limit,true));
   pages.Children.Add(Box(list,24));
  }
+ bool EditorReady {get{return demo||(snapshot.ContainsKey("editor_ready")&&Convert.ToBoolean(snapshot["editor_ready"]));}}
  Grid PrefRow(string label,FrameworkElement control,bool last){Grid row=Row(-1);row.MinHeight=56;TextBlock text=Txt(label,Design.TypeBody,"Fg",false);text.Margin=new Thickness(0,0,Design.S24,0);row.Children.Add(text);Grid.SetColumn(control,1);control.VerticalAlignment=VerticalAlignment.Center;row.Children.Add(control);if(!last){Border line=new Border{Height=1,Background=B("Line"),VerticalAlignment=VerticalAlignment.Bottom};Grid.SetColumnSpan(line,2);row.Children.Add(line);}return row;}
 }
 }

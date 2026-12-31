@@ -144,7 +144,11 @@ class App:
         return '任务失败（' + type(exc).__name__ + '）。请检查模型、网络连接或服务配置后重试。'
 
     def start_recording(self, target, translate=False):
+        from engines import editor_ready
         if self.state != 'idle':
+            return
+        if translate and not editor_ready():
+            self.status.set('尚未安装翻译组件，请重新运行安装程序并勾选「翻译与净化」。')
             return
         if not target.window or (target.process == os.getpid() or self.ui.owns_process(target.process)):
             self.status.set('请先点击其他软件的输入框，再按右 Alt。')
@@ -162,12 +166,13 @@ class App:
         self.target = target
         self.translating = translate
         self.record_settings = Settings(**vars(self.settings))
-        if self.settings.engine == 'local' and self.settings.local_model in ('tiny','base','medium','large-v3-turbo'):
+        if self.settings.engine == 'local' and self.settings.local_model in ('tiny','base','small','medium','large-v3-turbo'):
             from desktop_ui import installed_models
             installed = installed_models(self.store.directory)
-            if self.settings.local_model not in installed and 'small' in installed:
-                self.record_settings.local_model = 'small'
-                self.status.set('所选模型尚未下载，暂用内置 small。')
+            if self.settings.local_model not in installed and 'qwen3-asr' in installed:
+                self.record_settings.local_model = 'qwen3-asr'
+                self.record_settings.local_device = 'cpu'
+                self.status.set('所选模型尚未下载，暂用千问。')
         self.state = 'starting'
         self.recorder = Recorder()
         recorder = self.recorder
@@ -484,7 +489,8 @@ def main():
                 options.engine = 'local'
                 if '--test-model' in sys.argv:
                     options.local_model = sys.argv[sys.argv.index('--test-model') + 1]
-                options.ai_clean = True
+                from engines import editor_ready
+                options.ai_clean = editor_ready()
                 worker = Inference(store.directory / 'models')
                 audio = Path(sys.argv[sys.argv.index('--diagnose-local') + 1]).read_bytes()
                 report['local'] = []

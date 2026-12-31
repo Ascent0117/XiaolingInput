@@ -320,6 +320,15 @@ class PreferencesTests(unittest.TestCase):
 
 
 class EngineTests(unittest.TestCase):
+    def test_install_defaults_to_qwen(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = ConfigStore(directory)
+            self.assertEqual(store.load().local_model, 'qwen3-asr')
+            store.save(Settings(local_model='small', ai_clean=True))
+            with patch('engines.qwen_ready',return_value=True), patch('engines.model_root',return_value=Path(directory)):
+                self.assertEqual(store.load().local_model,'qwen3-asr')
+                self.assertFalse(store.load().ai_clean)
+
     def test_local_never_downloads_implicitly(self):
         with patch('faster_whisper.WhisperModel') as model:
             model.return_value.detect_language.return_value = ('zh', .99, [('zh', .99)])
@@ -329,7 +338,7 @@ class EngineTests(unittest.TestCase):
             with wave.open(audio, 'wb') as recording:
                 recording.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
                 recording.writeframes(struct.pack('<hh', 16384, -16384))
-            self.assertEqual(recognizer.transcribe(audio.getvalue(), Settings()), '中文')
+            self.assertEqual(recognizer.transcribe(audio.getvalue(), Settings(local_model='small')), '中文')
             self.assertEqual(model.return_value.transcribe.call_args.args[0].tolist(), [.5, -.5])
             self.assertTrue(model.call_args.kwargs['local_files_only'])
 
