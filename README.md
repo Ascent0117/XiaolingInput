@@ -1,0 +1,59 @@
+# 小聆输入法 · Xiaoling Input
+
+独立运行的 Windows 语音输入工具。保留当前输入法，按右 Alt 即可在光标位置听写。
+
+**[下载 Windows x64 便携版](https://github.com/Ascent0117/XiaolingInput/releases/latest/download/Xiaoling-0.10-Windows-x64.zip)**　·　[全部版本及可选 CUDA 组件](https://github.com/Ascent0117/XiaolingInput/releases)
+
+![小聆主页](docs/settings-preview.png)
+
+## 快速上手
+
+1. 下载 Windows x64 主包，完整解压到本地文件夹。无需下载 GitHub 自动生成的源码压缩包。
+2. 运行 `XiaolingInput.exe`。默认使用本地模型，无需账户或密钥。
+3. 在目标应用中点选输入框，按右 Alt 开始说话，再按一次结束。也可在主页开启「按住说」。
+
+| 快捷键 | 功能 |
+| --- | --- |
+| 右 Alt | 听写 |
+| 右 Alt + M | 按住翻译 |
+| 右 Alt + Enter | 补输上次结果 |
+
+可选的 CUDA 压缩包只包含加速组件。需要使用 NVIDIA 显卡加速 Whisper 时，将两个压缩包解压到同一父目录，确保 DLL 位于 `Xiaoling-0.10/_internal/cuda/`。千问本地识别使用 CPU。
+
+## 环境和升级
+
+Windows x64 独立语音输入工具。解压整个便携包并运行 XiaolingInput.exe。关闭旧版的托盘进程后启动新版，原有的普通设置和模型目录会沿用。原生设置窗口需要 .NET Framework 4.8。
+
+## 识别
+“识别 → 本地”可选内置的千问 ASR 0.6B 或 Whisper small。千问通过 sherpa-onnx 在 CPU 运行 INT8 模型，自动判断说话语言。模型来自 https://huggingface.co/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 。Whisper 可用 CPU 或 CUDA，优先语言默认跟随系统，仅在候选相近时作为参考。云端固定使用阿里云百炼（北京）的千问 ASR Flash。在「识别 → 云端」获取并粘贴北京地域密钥，自动加密保存。云端会上传录音，可能按量计费。旧版自定义接口配置不会沿用，首次升级默认本地。切换模式和模型自动保存，选择尚未下载的 Whisper 模型后，下载完成前会临时使用内置 small。
+
+## 翻译
+按住右 Alt + M 说话，松开任一键结束，整句识别后用本地 Qwen2.5 模型翻译并输入。偏好中可设置英语、简体中文或日语，默认英语。长段落建议分句。右 Alt + 回车再次输入上次的完整文本。
+
+## 输出
+“偏好”提供完整标点、省略句末标点、标点换空格。格式化在转写和 AI 净化后执行。完整模式采用模型生成的标点，必要时补结束符。本地边说边输会预加载模型，并在录音途中多次识别。连续两次一致的开头先输入，停顿或松开后补齐剩余部分。已提交的文字不会被 AI 净化重新改写。云端按短句分段提交。翻译在松键后整句处理。焦点变化后保留结果。已写入的片段不会被回删。重新输入整段前应检查已有文字，以免重复。
+
+“偏好 → 本地 AI 净化”使用内置 Qwen2.5-0.5B-Instruct Q4_K_M 和 llama.cpp 在本机整理文本。可清理语气词、重复和部分口误。超过 800 个字符时直接保留原文。仅选择云端语音识别时才向阿里云百炼发送录音。
+
+默认处理时限为 30 秒，可在偏好中选择 15、30、60 或 120 秒。超时会终止卡住的识别进程，下次自动重新加载。实时输入已写入的内容会保留。
+
+## 使用边界
+文字通过 Windows Unicode 输入事件写入普通权限窗口。特定控件、以管理员身份运行的程序可能拒绝输入。位置保护检查前台窗口及原生焦点控件，同一网页内移动光标时有些应用不会改变焦点句柄。开机启动在偏好中自选。设置保存在当前用户原 VoiceBridge 配置目录，以便兼容旧版。识别结果只在内存中保留。
+
+## 主题
+
+![深色模式与配色](docs/theme-dark.png)
+
+## 从源码运行
+
+在 Windows x64 上安装 Python 3.12 和 .NET Framework 4.8，进入仓库根目录后运行以下 PowerShell 命令。
+
+```powershell
+.\install-local.cmd
+.\build-native.ps1
+.\.venv\Scripts\python.exe -m unittest discover -s . -p test_app.py
+```
+
+将发布包中的 `models` 文件夹复制到仓库根目录，然后运行 `start.cmd`。可在 `validation.json` 查看测试记录。云端测试使用模拟响应，真实听写需要有效的百炼北京地域密钥。
+
+如需构建便携版，在虚拟环境中安装 PyInstaller 后运行 `python -m PyInstaller XiaolingInput.spec`，将模型目录复制到 `dist/XiaolingInput/models`。各模型及 CUDA 组件的许可文件随发行包提供。

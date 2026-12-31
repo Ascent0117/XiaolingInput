@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env*
+settings.json
+models/
+build/
+dist/
+*.exe
+*.wav
+*.zip
+*.log
+*.gguf
+*.onnx
+*.bin

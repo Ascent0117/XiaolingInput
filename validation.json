@@ -1,0 +1,92 @@
+{
+  "unit_tests": 31,
+  "native": [
+    "Native caption, empty title and icon suppression enabled",
+    "Native home renders without a browser",
+    "Glow cleared on card change, page unload and theme activation, including interrupted fades",
+    "Card activation changes appearance with radial reveal",
+    "Screen position clears hover after switching theme without a MouseLeave event",
+    "All four color presets activate",
+    "Jelly toggle roundtrip updates settings; demo does not modify Windows startup",
+    "English layout renders at minimum supported width",
+    "Cloud credential saves automatically, clears the input and supports removal",
+    "Local and cloud selector and model auto-save passed",
+    "Download progress, retry and ready shown inside the native button",
+    "Local and cloud forms render"
+  ],
+  "synthetic_audio": [
+    "_wave_params(nchannels=1, sampwidth=2, framerate=16000, nframes=67249, comptype='NONE', compname='not compressed')",
+    "qwen3-asr fast 麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。 3.7806243896484375",
+    "qwen3-asr muffled 麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。 1.086510419845581",
+    "large-v3-turbo fast 麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。 4.906186103820801",
+    "large-v3-turbo muffled 麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。 0.4632861614227295"
+  ],
+  "audio_variations": [
+    "qwen3-asr normal 開放時間：早上9點至下午5點。 3.63",
+    "qwen3-asr fast 開放時間：早上9點至下午5點。 0.83",
+    "qwen3-asr quiet 开放时间：早上九点至下午五点。 0.93",
+    "qwen3-asr both 开放时间：早上九点至下午五点。 0.88",
+    "qwen3-asr ja こんにちは。明日の会議は何時から始まりますか。 0.97",
+    "large-v3-turbo normal 开放时间早上九点至下午五点。 4.84",
+    "large-v3-turbo fast 开放时间早上9点至下午5点。 0.4",
+    "large-v3-turbo quiet 开放时间早上九点至下午五点。 0.42",
+    "large-v3-turbo both 开放时间早上9点至下午5点。 0.4",
+    "large-v3-turbo ja こんにちは。明日の会議は何時から始まりますか。 0.42"
+  ],
+  "microphone": "Physical microphone not tested",
+  "zh": {
+    "ok": true,
+    "cpu_types": [
+      "float32",
+      "int16",
+      "int8",
+      "int8_float32"
+    ],
+    "vad_frames": 32,
+    "host_exists": true,
+    "local": [
+      [
+        "麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。",
+        "",
+        5.577999999997701
+      ],
+      [
+        "麻烦把明天下午三点半的会议改到星期五上午九点，然后通知所有同事。",
+        "",
+        1.5620000000017171
+      ]
+    ],
+    "translation": [
+      "Please change the meeting to be held on Friday at 9:30 am, and notify all colleagues.",
+      ""
+    ]
+  },
+  "ja": {
+    "ok": true,
+    "cpu_types": [
+      "float32",
+      "int16",
+      "int8",
+      "int8_float32"
+    ],
+    "vad_frames": 32,
+    "host_exists": true,
+    "local": [
+      [
+        "こんにちは。明日の会議はいつから始まりますか。",
+        "",
+        5.813000000001921
+      ],
+      [
+        "こんにちは。明日の会議はいつから始まりますか。",
+        "",
+        1.2809999999990396
+      ]
+    ],
+    "translation": [
+      "Hello. When will the meeting start tomorrow?",
+      ""
+    ]
+  },
+  "live": "Real-time paced audio with simulated held Alt and intercepted SendInput, three incremental writes before release and two final writes. Exact complete text."
+}
